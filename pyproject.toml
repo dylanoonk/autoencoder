@@ -6,4 +6,5 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "path>=17.1.1",
+    "tqdm>=4.70.1",
 ]

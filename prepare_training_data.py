@@ -1,6 +1,9 @@
 import os
 import sys
+import uuid
+import subprocess
 from pathlib import Path
+from tqdm import tqdm
 
 
 #ffmpeg -i "C:\Applications\FFMPEG\aa.mp4" "frames/out-%03d.jpg"
@@ -15,10 +18,12 @@ else:
 def main():
     recordings_dir = Path(INPUT_FOLDER)
     videos = []
+
     for video_path in recordings_dir.rglob("*.mp4"):
         videos.append(str(video_path))
 
-    print(videos)
+    for video in tqdm(videos):
+        subprocess.run(['ffmpeg', '-i', video, f'{OUTPUT_FOLDER}/{uuid.uuid4()}-%03d.png'])
 
 
 

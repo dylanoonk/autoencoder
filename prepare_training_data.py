@@ -1,6 +1,6 @@
 import os
 import sys
-import uuid
+import hashlib
 import subprocess
 from pathlib import Path
 from tqdm import tqdm
@@ -20,6 +20,14 @@ else:
 if not Path(OUTPUT_FOLDER).exists():
     os.mkdir(OUTPUT_FOLDER)
 
+
+def get_file_md5(file_path):
+    hasher = hashlib.md5()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(4096), b""):
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
 def main():
     recordings_dir = Path(INPUT_FOLDER)
     videos = []
@@ -28,7 +36,7 @@ def main():
         videos.append(str(video_path))
 
     for video in tqdm(videos):
-        subprocess.run(['ffmpeg', '-i', video, '-vf','scale=96:96' , f'{OUTPUT_FOLDER}/{uuid.uuid4()}-%03d.png'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(['ffmpeg', '-i', video, '-vf','scale=96:96' , f'{OUTPUT_FOLDER}/{get_file_md5(video)}-%03d.png'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 

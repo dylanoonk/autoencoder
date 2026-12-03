@@ -7,6 +7,8 @@ from tqdm import tqdm
 
 
 #ffmpeg -i "C:\Applications\FFMPEG\aa.mp4" "frames/out-%03d.jpg"
+#ffmpeg -i input.mp4 -vf "scale=96:96" frame_%04d.png
+
 
 args = sys.argv[1:]
 INPUT_FOLDER = args[0]
@@ -14,6 +16,7 @@ if len(args) > 1:
     OUTPUT_FOLDER = args[1]
 else: 
     OUTPUT_FOLDER = "frames"
+
 
 def main():
     recordings_dir = Path(INPUT_FOLDER)
@@ -23,7 +26,7 @@ def main():
         videos.append(str(video_path))
 
     for video in tqdm(videos):
-        subprocess.run(['ffmpeg', '-i', video, f'{OUTPUT_FOLDER}/{uuid.uuid4()}-%03d.png'])
+        subprocess.run(['ffmpeg', '-i', video, '-vf','scale=96:96' , f'{OUTPUT_FOLDER}/{uuid.uuid4()}-%03d.png'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 

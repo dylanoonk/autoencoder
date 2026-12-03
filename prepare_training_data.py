@@ -17,6 +17,8 @@ if len(args) > 1:
 else: 
     OUTPUT_FOLDER = "frames"
 
+if not Path(OUTPUT_FOLDER).exists():
+    os.mkdir(OUTPUT_FOLDER)
 
 def main():
     recordings_dir = Path(INPUT_FOLDER)

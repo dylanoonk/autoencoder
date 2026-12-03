@@ -36,7 +36,7 @@ def main():
         videos.append(str(video_path))
 
     for video in tqdm(videos):
-        subprocess.run(['ffmpeg', '-i', video, '-vf','scale=96:96' , f'{OUTPUT_FOLDER}/{get_file_md5(video)}-%03d.png'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(['ffmpeg', '-i', video, '-vf','scale=96:96' , f'{OUTPUT_FOLDER}/{get_file_md5(video)}-%03d.jpg'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 

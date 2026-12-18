@@ -12,3 +12,4 @@ wheels/
 frames
 checkpoints*
 paths.npy
+history.npy

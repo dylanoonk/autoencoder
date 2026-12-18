@@ -20,6 +20,7 @@ def show(rows, title, model_number, save_to_png):
                 plt.title(label, fontsize=12)
     plt.suptitle(title)
     plt.subplots_adjust(hspace=0.3)
+    #plt.subplots_adjust(left=0, bottom=0, right=1, top=0.88, wspace=0, hspace=0)
     if save_to_png:
         plt.savefig(f'plot-model-{model_number}.png')
     else:
@@ -29,11 +30,10 @@ def show(rows, title, model_number, save_to_png):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("epoch", type=int, help="epoch number as printed (1-based)")
-    parser.add_argument("--ckpt-dir", default="checkpoints")
+    parser.add_argument("--checkpoint-dir", default="checkpoints")
     parser.add_argument("--latent-dim", type=int, default=1024)
-    parser.add_argument(
-        "--random", action="store_true", help="decode random latent vectors"
-    )
+    parser.add_argument("--random", action="store_true", help="decode random latent vectors")
+    parser.add_argument("--rows", type=int, default=1, help="rows for --random")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--save", action='store_true')
     args = parser.parse_args()
@@ -45,25 +45,28 @@ def main():
 
     model = Autoencoder(latent_dim=args.latent_dim).to(device)
     model.decoder.load_state_dict(
-        torch.load(f"{args.ckpt_dir}/decoder_{idx}.pt", map_location=device)
+        torch.load(f"{args.checkpoint_dir}/decoder_{idx}.pt", map_location=device)
     )
 
     with torch.no_grad():
         if args.random:
             model.encoder.load_state_dict(
-                torch.load(f"{args.ckpt_dir}/encoder_{idx}.pt", map_location=device)
+                torch.load(f"{args.checkpoint_dir}/encoder_{idx}.pt", map_location=device)
             )
             model.eval()
             dataset = UnlabeledImageDataset("frames", transform=transforms.ToTensor())
             loader = DataLoader(dataset, batch_size=1024, shuffle=True, num_workers=0)
             z_real = model.encoder(next(iter(loader)).to(device))
             mu, sigma = z_real.mean(0), z_real.std(0)
-            z = mu + sigma * torch.randn(9, args.latent_dim, device=device)
-            out = model.decoder(z)
-            rows = [("Reconstructed", out.cpu().numpy())]
+            z = mu + sigma * torch.randn(9 * args.rows, args.latent_dim, device=device)
+            out = model.decoder(z).cpu().numpy()
+            rows = [
+                ("Random" if r == 0 else "", out[r * 9 : (r + 1) * 9])
+                for r in range(args.rows)
+            ]
         else:
             model.encoder.load_state_dict(
-                torch.load(f"{args.ckpt_dir}/encoder_{idx}.pt", map_location=device)
+                torch.load(f"{args.checkpoint_dir}/encoder_{idx}.pt", map_location=device)
             )
             model.eval()
             dataset = UnlabeledImageDataset(
